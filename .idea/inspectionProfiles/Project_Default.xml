@@ -1,0 +1,102 @@
+<component name="InspectionProjectProfileManager">
+  <profile version="1.0">
+    <option name="myName" value="Project Default" />
+    <inspection_tool class="PyPackageRequirementsInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredPackages">
+        <list>
+          <option value="aptdaemon" />
+          <option value="attrs" />
+          <option value="autocommand" />
+          <option value="babel" />
+          <option value="bcc" />
+          <option value="bcrypt" />
+          <option value="blinker" />
+          <option value="Brlapi" />
+          <option value="certifi" />
+          <option value="chardet" />
+          <option value="click" />
+          <option value="command-not-found" />
+          <option value="configobj" />
+          <option value="cryptography" />
+          <option value="cupshelpers" />
+          <option value="dasbus" />
+          <option value="dbus-python" />
+          <option value="defer" />
+          <option value="distro" />
+          <option value="distro-info" />
+          <option value="gyp-next" />
+          <option value="httplib2" />
+          <option value="idna" />
+          <option value="inflect" />
+          <option value="jaraco.context" />
+          <option value="jaraco.functools" />
+          <option value="jaraco.text" />
+          <option value="Jinja2" />
+          <option value="jsonpatch" />
+          <option value="jsonpointer" />
+          <option value="jsonschema" />
+          <option value="jsonschema-specifications" />
+          <option value="language-selector" />
+          <option value="launchpadlib" />
+          <option value="lazr.restfulclient" />
+          <option value="lazr.uri" />
+          <option value="libpass" />
+          <option value="linkify-it-py" />
+          <option value="louis" />
+          <option value="Mako" />
+          <option value="markdown-it-py" />
+          <option value="MarkupSafe" />
+          <option value="mdurl" />
+          <option value="more-itertools" />
+          <option value="netaddr" />
+          <option value="oauthlib" />
+          <option value="olefile" />
+          <option value="packaging" />
+          <option value="pexpect" />
+          <option value="pillow" />
+          <option value="psutil" />
+          <option value="ptyprocess" />
+          <option value="pycairo" />
+          <option value="pycups" />
+          <option value="Pygments" />
+          <option value="PyGObject" />
+          <option value="PyJWT" />
+          <option value="pyparsing" />
+          <option value="pyserial" />
+          <option value="python-apt" />
+          <option value="python-debian" />
+          <option value="pyxdg" />
+          <option value="PyYAML" />
+          <option value="referencing" />
+          <option value="requests" />
+          <option value="rich" />
+          <option value="rpds-py" />
+          <option value="setproctitle" />
+          <option value="setuptools" />
+          <option value="systemd-python" />
+          <option value="typeguard" />
+          <option value="typing_extensions" />
+          <option value="ubuntu-drivers-common" />
+          <option value="ubuntu-pro-client" />
+          <option value="uc-micro-py" />
+          <option value="ufw" />
+          <option value="unattended-upgrades" />
+          <option value="urllib3" />
+          <option value="usb-creator" />
+          <option value="wadllib" />
+          <option value="wheel" />
+          <option value="xdg" />
+          <option value="xkit" />
+          <option value="zipp" />
+        </list>
+      </option>
+    </inspection_tool>
+    <inspection_tool class="PyUnresolvedReferencesInspection" enabled="true" level="WARNING" enabled_by_default="true">
+      <option name="ignoredIdentifiers">
+        <list>
+          <option value="vista.*" />
+        </list>
+      </option>
+    </inspection_tool>
+  </profile>
+</component>
