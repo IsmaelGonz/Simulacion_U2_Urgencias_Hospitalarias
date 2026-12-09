@@ -1,6 +1,8 @@
 /* ==========================================================================
    tab_escenarios.js — pestaña "Escenarios": compara vacío, casi lleno y
-   lleno con el mismo hospital (N réplicas por escenario).
+   lleno con el mismo hospital (N réplicas por escenario). La tabla tiene la
+   misma forma que la Tabla 7 del informe: indicadores en filas y escenarios
+   en columnas.
    Responsable: INTEGRANTE 1.
    ========================================================================== */
 'use strict';
@@ -43,12 +45,7 @@
     $('escRun').disabled = true;
     $('escProgress').hidden = false;
     try {
-      const costos = App.formData($('mcform'));
-      const cuerpo = {
-        ...App.configuracion(), ...App.formData($('escform')),
-        costo_camilla_dia: costos.costo_camilla_dia, costo_pasillo_hora: costos.costo_pasillo_hora,
-        costo_penalizacion_dia: costos.costo_penalizacion_dia,
-      };
+      const cuerpo = { ...App.configuracion(), ...App.formData($('escform')) };
       const { id } = await App.api('/api/escenarios/comparar', cuerpo);
       const r = await App.esperarTarea(id, (t) => {
         $('escProgress').value = t.progreso;
@@ -56,7 +53,7 @@
       });
       mostrar(r);
       $('escStatus').textContent = `${r.camillas} camillas, pasillo ${cuerpo.prioridad_por_gravedad ? 'por gravedad' : 'en orden de llegada'}. ` +
-        `${r.replicas} réplicas de ${r.dias} días por escenario, calculadas en ${fmt(r.segundos, 1)} s.`;
+        `${r.replicas} réplicas de ${r.dias === 1 ? '24 h' : r.dias + ' días'} por escenario, calculadas en ${fmt(r.segundos, 1)} s.`;
     } catch (e) {
       $('escStatus').textContent = e.message;
     } finally {
@@ -99,15 +96,26 @@
         tituloY: 'minutos', tituloX: 'nivel de gravedad',
       });
     });
-    $('escRows').replaceChildren();
-    for (const e of E) {
-      const wq = k(e, 'wq');
-      App.filaTabla($('escRows'), [
-        e.nombre, Math.round(e.pacientes_dia), fmt(k(e, 'utilizacion').media * 100), fmt(k(e, 'psat').media * 100),
-        `${fmt(wq.media * 60)} [${fmt(wq.ic_inf * 60)}, ${fmt(wq.ic_sup * 60)}]`, fmt(k(e, 'lq').media, 2),
-        fmt(k(e, 'los').media, 2), fmt(k(e, 'costo_total').media, 0),
-      ]);
+    // Tabla 7: indicadores en filas, un escenario por columna
+    const tr = document.createElement('tr');
+    for (const t of ['Indicador', ...E.map((e) => e.nombre)]) {
+      const th = document.createElement('th');
+      th.textContent = t;
+      tr.append(th);
     }
+    $('escHead').replaceChildren(tr);
+    const filas = [
+      ['Pacientes que llegan', (e) => fmt(k(e, 'llegadas').media, 2)],
+      ['Pacientes atendidos', (e) => fmt(k(e, 'atendidos').media, 2)],
+      ['Probabilidad de saturación (%)', (e) => fmt(k(e, 'psat').media * 100, 2)],
+      ['Espera media en pasillo (min)', (e) => fmt(k(e, 'wq').media * 60, 2)],
+      ['Espera media, IC 95% (min)', (e) => `${fmt(k(e, 'wq').ic_inf * 60, 2)} a ${fmt(k(e, 'wq').ic_sup * 60, 2)}`],
+      ['Cola media en pasillo (pac.)', (e) => fmt(k(e, 'lq').media, 2)],
+      ['Pacientes pendientes al finalizar', (e) => fmt(k(e, 'pendientes_pasillo').media, 2)],
+      ['Utilización de camillas (%)', (e) => fmt(k(e, 'utilizacion').media * 100, 2)],
+    ];
+    $('escRows').replaceChildren();
+    for (const [nombre, valor] of filas) App.filaTabla($('escRows'), [nombre, ...E.map(valor)]);
   }
 
   document.addEventListener('app-lista', () => tarjetas(null));
