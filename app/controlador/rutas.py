@@ -4,7 +4,7 @@ from app.modelo.montecarlo.experimento import barrido_camillas, comparar_escenar
 from app.modelo.simulacion.motor import SimuladorUrgencias
 from app.modelo.simulacion.escenarios import listar, obtener
 from .parametros import (_num, construir_parametros, construir_barrido,
-                         construir_costos, parametros_por_defecto, ErrorValidacion)
+                         construir_metas, parametros_por_defecto, ErrorValidacion)
 from .tareas import gestor
 from config import Config
 
@@ -41,14 +41,14 @@ def api(method, path, d=None):
             return 200, {'ok': True,'parametros':p.to_dict(),'resultado':r.to_dict(),'animacion':s.datos_animacion()}
         if path in ('/api/montecarlo','/api/escenarios/comparar'):
             p = construir_parametros(d, Config.MAX_DIAS_MONTECARLO)
-            c = construir_costos(d)
             if path.endswith('montecarlo'):
+                metas = construir_metas(d)
                 b = construir_barrido(d, Config.MAX_REPLICAS, Config.MAX_ESCENARIOS, Config.MAX_TAREAS_MC)
-                t = gestor.lanzar(barrido_camillas,p,b['c_min'],b['c_max'],b['replicas'],c,paso=b['paso'],workers=Config.WORKERS_MC)
+                t = gestor.lanzar(barrido_camillas,p,b['c_min'],b['c_max'],b['replicas'],metas,paso=b['paso'],workers=Config.WORKERS_MC)
             else:
                 escenarios = [obtener(x) for x in d.get('claves', ['vacio','medio','lleno'])]
                 n = _num(d,'replicas',int,100,2,Config.MAX_REPLICAS)
-                t = gestor.lanzar(comparar_escenarios,p,escenarios,n,c,workers=Config.WORKERS_MC)
+                t = gestor.lanzar(comparar_escenarios,p,escenarios,n,workers=Config.WORKERS_MC)
             return 202, {'ok':True,'id':t.id}
         return 404, {'ok':False,'errores':['Ruta no encontrada']}
     except (ValueError, TypeError, OverflowError) as e:

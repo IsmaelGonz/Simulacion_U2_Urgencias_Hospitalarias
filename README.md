@@ -36,7 +36,7 @@ python experimento_consola.py # Monte Carlo 365 días x 100 réplicas → CSV
 |---|---|
 | **Simulación 3D** | Hospital en 3D (girar con el mouse, zoom con la rueda): entrada → recepción → espera de triaje → triaje → **pasillo con prioridad** → camillas (k fases Erlang) → alta. Indicadores en vivo, pacientes en pasillo por gravedad, línea de tiempo de eventos, 5 KPIs de la corrida y dos gráficos: **S(t) y Q(t) en el tiempo** (sincronizado con la reproducción) y **espera en pasillo por gravedad**. |
 | **Escenarios** | Vacío, casi lleno y lleno con el mismo hospital: tarjetas con ocupación, gráfico de **ocupación y saturación**, **W<sub>q</sub> con IC 95 %**, **espera por gravedad en cada escenario** y tabla. Botón "Ver en 3D" en cada tarjeta. |
-| **Monte Carlo** | Barrido de camillas: recomendación de costo mínimo, **CT(C) apilado**, **W<sub>q</sub>(C) con IC 95 %**, **P<sub>sat</sub>(C) con IC 95 %**, **box plot de W<sub>q</sub>** y tabla con intervalos. |
+| **Monte Carlo** | Barrido de camillas (por defecto C = 14…24, 100 réplicas de 24 h): capacidad recomendada por **metas de servicio**, curvas de **W<sub>q</sub>(C)**, **L<sub>q</sub>(C)** y **P<sub>sat</sub>(C)** con IC 95 % y la meta marcada, **box plot de W<sub>q</sub>** y tabla con intervalos. |
 | **Validación LCG** | Prueba χ² (O<sub>i</sub> vs E<sub>i</sub>), histogramas de cada distribución frente a su curva teórica (exponencial, triangular, Erlang, Poisson, gravedad) y tabla de momentos. |
 
 ---
@@ -58,7 +58,7 @@ python experimento_consola.py # Monte Carlo 365 días x 100 réplicas → CSV
 - **Atención** Erlang(k = 3, μ = 1,5/h) por convolución: k fases exponenciales (evaluación, exámenes/tratamiento, reevaluación).
 - **Horizonte**: días totales por réplica con calentamiento incluido (por defecto 1 día y 4 h de warm-up en la animación; 7 días en Escenarios y Monte Carlo).
 - **KPIs**: P<sub>sat</sub> (tiempo con todas las camillas ocupadas), W<sub>q</sub>, L<sub>q</sub> (promedio temporal), LOS, ocupación. W<sub>q</sub> se mide en quienes consiguieron camilla; los que siguen en pasillo al cierre se reportan como pendientes.
-- **Costo diario**: CT(C) = C·costo camilla + L<sub>q</sub>·24·costo pasillo + P<sub>sat</sub>·penalización. El óptimo es el mínimo entre las capacidades probadas; si queda en un extremo, la recomendación avisa que se amplíe el rango.
+- **Capacidad óptima (objetivo general)**: equilibrar la espera y la sobreocupación del pasillo, sin costos monetarios. C\* es la **menor** cantidad de camillas cuyo promedio de réplicas cumple las tres metas: P<sub>sat</sub> ≤ 10 %, W<sub>q</sub> ≤ 5 min y L<sub>q</sub> ≤ 0,5 pacientes (editables). Con el escenario base resulta **C\* = 21**. Si ninguna capacidad cumple, la recomendación pide ampliar C máx.
 - Monte Carlo usa las **mismas semillas** en todas las capacidades (números aleatorios comunes) y varios procesos si el equipo tiene más de 2 núcleos.
 
 Datos sintéticos y editables; no representan un hospital real.
@@ -76,7 +76,7 @@ app/
 │   ├── aleatorios/        LCG, χ², distribuciones, validación               [I1]
 │   ├── simulacion/        parámetros, demanda, escenarios, entidades,       [I2]
 │   │                      calendario, colas (prioridad), motor DES
-│   └── montecarlo/        réplicas, IC 95 %, costos, barrido                [I3]
+│   └── montecarlo/        réplicas, IC 95 %, metas de servicio, barrido     [I3]
 ├── controlador/           API, validación y tareas en segundo plano         [I4]
 └── vista/                 ──────────────── VISTA ────────────────
     ├── templates/index.html                                                 [I5]
@@ -99,7 +99,7 @@ tests/
 |---|---|---|
 | **I1** | Números aleatorios + vistas de validación y escenarios | LCG, Hull–Dobell, χ², transformada inversa (exponencial y triangular por tramos), Erlang, Poisson, adelgazamiento, comparación de escenarios |
 | **I2** | Motor DES | Calendario de eventos, los 3 eventos, cola con prioridad, regla de asignación de camillas, P<sub>sat</sub>, W<sub>q</sub>, L<sub>q</sub>, calentamiento, escenarios |
-| **I3** | Monte Carlo + gráficos | Réplicas y semillas, números aleatorios comunes, IC 95 % con t de Student, box plot, función de costo y elección de C\* |
+| **I3** | Monte Carlo + gráficos | Réplicas y semillas, números aleatorios comunes, IC 95 % con t de Student, box plot, metas de servicio y elección de C\* (menor capacidad que las cumple) |
 | **I4** | Controlador e integración | Patrón MVC, servidor HTTP y API, validación, tareas en segundo plano, reproducción de la traza en la vista |
 | **I5** | Vista 3D | Proyección isométrica, orden de pintado por profundidad, cámara, carriles de prioridad del pasillo, diseño de la interfaz |
 

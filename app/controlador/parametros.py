@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from math import isfinite
 
-from app.modelo.montecarlo.costos import ParametrosCosto
+from app.modelo.montecarlo.criterio import MetasServicio
 from app.modelo.simulacion.escenarios import listar as listar_escenarios
 from app.modelo.simulacion.parametros import ParametrosSimulacion
 
@@ -90,18 +90,18 @@ def construir_parametros(datos: dict, max_dias: int) -> ParametrosSimulacion:
     return p
 
 
-def construir_costos(datos: dict) -> ParametrosCosto:
-    base = ParametrosCosto()
-    c = ParametrosCosto(
-        costo_camilla_dia=_num(datos, "costo_camilla_dia", float, base.costo_camilla_dia, 0),
-        costo_pasillo_hora=_num(datos, "costo_pasillo_hora", float, base.costo_pasillo_hora, 0),
-        costo_penalizacion_dia=_num(datos, "costo_penalizacion_dia", float,
-                                    base.costo_penalizacion_dia, 0),
+def construir_metas(datos: dict) -> MetasServicio:
+    """Metas de servicio para elegir C*. La saturación llega en % desde la vista."""
+    base = MetasServicio()
+    m = MetasServicio(
+        psat_max=_num(datos, "psat_max_pct", float, base.psat_max * 100, 0.1, 100) / 100,
+        wq_max_min=_num(datos, "wq_max_min", float, base.wq_max_min, 0.01, 10_000),
+        lq_max=_num(datos, "lq_max", float, base.lq_max, 0.01, 10_000),
     )
-    errores = c.validar()
+    errores = m.validar()
     if errores:
         raise ErrorValidacion(errores)
-    return c
+    return m
 
 
 def construir_barrido(datos: dict, max_replicas: int, max_escenarios: int,
@@ -122,7 +122,7 @@ def construir_barrido(datos: dict, max_replicas: int, max_escenarios: int,
 
 def parametros_por_defecto() -> dict:
     """Valores iniciales que la vista muestra en el formulario."""
-    p, c = ParametrosSimulacion(), ParametrosCosto()
+    p, m = ParametrosSimulacion(), MetasServicio()
     d = p.to_dict()
     d.update({
         "triaje_a_min": round(p.triaje_a * 60, 2),
@@ -132,6 +132,6 @@ def parametros_por_defecto() -> dict:
         "c_min": 14, "c_max": 24, "paso": 1, "replicas": 100,
         "n_lcg": 10_000, "k_chi": 10, "alfa": 0.05,
     })
-    d.update(c.to_dict())
+    d.update({"psat_max_pct": m.psat_max * 100, "wq_max_min": m.wq_max_min, "lq_max": m.lq_max})
     d["escenarios"] = listar_escenarios()
     return d
