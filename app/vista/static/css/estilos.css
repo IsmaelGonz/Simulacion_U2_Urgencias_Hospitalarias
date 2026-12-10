@@ -1,0 +1,242 @@
+/* ==========================================================================
+   estilos.css — tema oscuro "guardia nocturna".
+   La sala 3D es una maqueta iluminada sobre un piso oscuro; el resto de la
+   interfaz se mantiene sobria. Los colores solo comunican algo:
+     verde quirófano = capacidad y sistema · ámbar = espera · ESI = gravedad
+   Tipografía: Fira Sans (interfaz) y Bitter (títulos y cifras del tablero).
+   Responsable: INTEGRANTE 5 (vista).
+   ========================================================================== */
+@font-face { font-family: "Fira Sans"; src: url("../fonts/FiraSans-Regular.woff") format("woff"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("../fonts/FiraSans-Medium.woff") format("woff"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Fira Sans"; src: url("../fonts/FiraSans-SemiBold.woff") format("woff"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bitter"; src: url("../fonts/Bitter.woff") format("woff"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  /* superficies */
+  --fondo: #171c21;
+  --panel: #1f262d;
+  --escena: #1a2026;
+  --campo: #151a1f;
+  --linea: #2c353e;
+  --linea-fuerte: #3a4651;
+  /* texto */
+  --texto: #e3e9ed;
+  --tenue: #93a2ae;
+  --apagado: #6f7f8b;
+  /* significado */
+  --quirofano: #5cc2b4;
+  --quirofano-hondo: #2f6f67;
+  --espera: #e8b35a;
+  --alerta: #ef7d6f;
+  --esi0: #8a97a3; --esi1: #f2706b; --esi2: #f39a58; --esi3: #e9cd5f; --esi4: #69cf8f; --esi5: #6eaaf2;
+  /* forma */
+  --r-panel: 14px;
+  --r-control: 8px;
+  --sans: "Fira Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --slab: "Bitter", Georgia, serif;
+
+  color-scheme: dark;
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--texto);
+  background: var(--fondo);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+b, strong { font-weight: 600; }
+
+/* ------------------------------------------------------------ cabecera */
+header {
+  display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+  padding: 16px 4% 0; border-bottom: 1px solid var(--linea); background: var(--fondo);
+}
+.brand { display: flex; align-items: center; gap: 14px; padding-bottom: 14px; }
+.logo {
+  width: 34px; height: 34px; border-radius: 9px; background: var(--quirofano); position: relative; flex: none;
+}
+.logo::before, .logo::after { content: ""; position: absolute; background: var(--fondo); border-radius: 1px; }
+.logo::before { left: 15px; top: 8px; width: 4px; height: 18px; }
+.logo::after { left: 8px; top: 15px; width: 18px; height: 4px; }
+.brand h1 { font-family: var(--slab); font-weight: 600; font-size: 21px; line-height: 1.15; margin: 0; letter-spacing: -.2px; }
+.brand small { color: var(--tenue); font-size: 13px; }
+nav { display: flex; gap: 4px; align-self: flex-end; }
+
+/* ------------------------------------------------------------ controles */
+button, select, input { font: inherit; }
+button {
+  border: 1px solid var(--linea-fuerte); background: transparent; color: var(--texto);
+  border-radius: var(--r-control); padding: 8px 14px; font-weight: 500; font-size: 14px; cursor: pointer;
+  transition: background-color .15s, border-color .15s;
+}
+button:hover { background: #26303a; border-color: #4a5763; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.tab {
+  border: 0; border-radius: 0; padding: 10px 14px 12px; color: var(--tenue); font-size: 15px;
+  border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; flex: none;
+}
+.tab:hover { background: none; color: var(--texto); }
+.tab.active { color: var(--texto); border-bottom-color: var(--quirofano); }
+.primary { background: var(--quirofano); border-color: var(--quirofano); color: #10201e; font-weight: 600; }
+.primary:hover { background: #6fd0c2; border-color: #6fd0c2; }
+:focus-visible { outline: 2px solid var(--quirofano); outline-offset: 2px; }
+
+label { display: grid; gap: 5px; color: var(--tenue); font-size: 13px; min-width: 0; }
+input:not([type=range]), select {
+  width: 100%; min-width: 0; padding: 8px 10px; border-radius: var(--r-control);
+  border: 1px solid var(--linea-fuerte); background: var(--campo); color: var(--texto);
+  font-variant-numeric: tabular-nums;
+}
+input:not([type=range]):focus, select:focus { outline: none; border-color: var(--quirofano); box-shadow: 0 0 0 3px rgba(92,194,180,.18); }
+input[type=range] { width: 100%; accent-color: var(--quirofano); }
+details { border-top: 1px solid var(--linea); padding-top: 10px; }
+details label { margin-top: 10px; }
+summary { cursor: pointer; color: var(--tenue); font-size: 14px; }
+summary:hover { color: var(--texto); }
+
+/* ------------------------------------------------------------ estructura */
+main { max-width: 1480px; margin: 0 auto; padding: 26px 3% 20px; }
+h2 { font-family: var(--slab); font-weight: 600; font-size: 28px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -.3px; }
+h3 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+p { margin: 6px 0; }
+.muted, .intro p { color: var(--tenue); }
+.intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.intro p { max-width: 68ch; }
+.tag { color: var(--tenue); font-size: 13px; padding: 6px 12px; border: 1px solid var(--linea); border-radius: 99px; white-space: nowrap; }
+.layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px; align-items: start; }
+.card { background: var(--panel); border: 1px solid var(--linea); border-radius: var(--r-panel); padding: 18px; margin-bottom: 16px; min-width: 0; }
+.card.destacado { border-color: var(--quirofano-hondo); }
+.card.destacado h3 { font-family: var(--slab); font-size: 19px; color: var(--quirofano); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.grid2 > .card { margin-bottom: 0; }
+
+/* configuración */
+.settings { position: sticky; top: 16px; }
+.settings form { display: grid; gap: 12px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.note { color: var(--tenue); font-size: 13px; margin: 16px 0; padding-left: 12px; border-left: 2px solid var(--espera); }
+.legend { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; font-size: 13px; color: var(--tenue); }
+.legend li::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 7px; vertical-align: -1px; }
+
+/* ------------------------------------------------------------ tablero en vivo */
+.tablero {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--panel); border: 1px solid var(--linea); border-radius: var(--r-panel); margin-bottom: 16px;
+}
+.tablero > div { padding: 14px 18px; display: grid; gap: 2px; align-content: start; }
+.tablero > div + div { border-left: 1px solid var(--linea); }
+.tablero small { color: var(--tenue); font-size: 13px; }
+.tablero strong {
+  font-family: var(--slab); font-weight: 500; font-size: 34px; line-height: 1.1; letter-spacing: -.5px;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.tablero span { color: var(--tenue); font-size: 13px; }
+#beds-cell.lleno strong, #beds-cell.lleno #risk { color: var(--espera); }
+#hall-cell.esperando strong { color: var(--espera); }
+.ocupacion { height: 4px; background: var(--linea); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+#beds-bar { height: 100%; width: 0; background: var(--quirofano); border-radius: 4px; transition: width .3s, background-color .3s; }
+#beds-cell.lleno #beds-bar { background: var(--espera); }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
+.chips span {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 500; color: var(--texto);
+  font-variant-numeric: tabular-nums; padding: 1px 7px 1px 5px; border-radius: 99px; background: #273039;
+}
+.chips span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.chips span.cero { color: var(--apagado); background: transparent; }
+
+/* ------------------------------------------------------------ escena 3D */
+.scene { padding: 0; overflow: hidden; background: var(--escena); }
+.scene-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 14px 18px 0; }
+.scene-head b { font-weight: 600; }
+.scene-head span { color: var(--apagado); font-size: 13px; }
+#canvas { display: block; width: 100%; height: auto; cursor: grab; touch-action: none; }
+#canvas:active { cursor: grabbing; }
+.event {
+  display: flex; justify-content: space-between; gap: 12px; padding: 11px 18px; font-size: 14px;
+  border-top: 1px solid var(--linea); background: var(--panel);
+}
+#frame { color: var(--apagado); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.play { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 6px 18px 4px; background: var(--panel); }
+.play label { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+.play select { width: auto; }
+.scene > input { display: block; width: 100%; margin: 0; padding: 10px 18px 16px; background: var(--panel); }
+
+/* resultados de la corrida */
+.results { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; }
+.results > div { display: grid; gap: 2px; }
+.results small { color: var(--tenue); font-size: 13px; }
+.results strong { font-family: var(--slab); font-weight: 500; font-size: 26px; font-variant-numeric: tabular-nums lining-nums; }
+#pending { font-size: 13px; margin-top: 14px; max-width: 90ch; }
+
+/* ------------------------------------------------------------ gráficos */
+.grafico { display: block; width: 100%; height: 270px; }
+.tooltip-grafico {
+  position: fixed; display: none; pointer-events: none; z-index: 60; font-size: 13px; line-height: 1.5;
+  background: #252e36; color: var(--texto); border: 1px solid var(--linea-fuerte); border-radius: var(--r-control);
+  padding: 8px 11px; box-shadow: 0 6px 20px rgba(0,0,0,.35);
+}
+
+/* ------------------------------------------------------------ escenarios */
+.esc-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.esc-card {
+  background: var(--panel); border: 1px solid var(--linea); border-radius: var(--r-panel); padding: 18px;
+  display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden;
+}
+.esc-card::before { content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--c); }
+.esc-card h3 { margin: 0; font-family: var(--slab); font-size: 19px; color: var(--c); }
+.esc-card p { margin: 0; color: var(--tenue); font-size: 14px; min-height: 42px; }
+.esc-card .grande small { color: var(--tenue); font-size: 13px; }
+.esc-card .grande strong { display: block; font-family: var(--slab); font-weight: 500; font-size: 34px; font-variant-numeric: tabular-nums; }
+.medidor { height: 4px; background: var(--linea); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+.medidor div { height: 100%; background: var(--c); border-radius: 4px; transition: width .4s; }
+.esc-card dl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; margin: 0; }
+.esc-card dt { color: var(--tenue); font-size: 12.5px; }
+.esc-card dd { margin: 0; font-weight: 500; font-variant-numeric: tabular-nums; }
+.esc-card button { margin-top: auto; }
+
+/* ------------------------------------------------------------ formularios y tablas */
+.mcform { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+#mcform { grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.mcform button { height: 38px; white-space: nowrap; }
+#mcRun { grid-column: span 2; }
+.si { color: var(--quirofano); font-weight: 600; } .no { color: var(--apagado); }
+progress { width: 100%; height: 6px; margin-top: 10px; accent-color: var(--quirofano); }
+.tablewrap { overflow: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 12px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--linea); }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--tenue); font-weight: 500; font-size: 13px; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.optimo td { color: var(--quirofano); font-weight: 600; background: rgba(92,194,180,.07); }
+#chiText { font-family: var(--slab); font-size: 19px; }
+footer { padding: 8px 0 18px; color: var(--apagado); font-size: 13px; }
+[hidden] { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+@media (max-width: 1100px) {
+  .grid2, .esc-cards { grid-template-columns: 1fr; }
+  .results { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .settings { position: static; }
+  .settings form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; }
+  .settings details, #run { grid-column: 1 / -1; }
+  .tablero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tablero > div:nth-child(3) { border-left: 0; }
+  .tablero > div:nth-child(n+3) { border-top: 1px solid var(--linea); }
+}
+@media (max-width: 560px) {
+  main { padding: 18px 14px; }
+  header { padding: 12px 14px 0; }
+  nav { overflow-x: auto; width: 100%; }
+  .settings form { grid-template-columns: 1fr; }
+  .intro { flex-direction: column; align-items: flex-start; }
+  .tablero strong { font-size: 28px; }
+  .results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scene-head { flex-direction: column; }
+  .play label { margin-left: 0; }
+}

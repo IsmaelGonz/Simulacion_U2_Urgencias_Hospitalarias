@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Urgencias hospitalarias, simulador</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%23126e71'/%3E%3Cpath d='M6.5 3h3v3.5H13v3H9.5V13h-3V9.5H3v-3h3.5z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/css/estilos.css">
+</head>
+<body>
+<!-- =====================================================================
+     VISTA (MVC) — plantilla principal. Responsable: INTEGRANTE 5.
+     Scripts: graficos.js, escena_3d.js, app.js (núcleo), reproductor.js,
+              tab_escenarios.js, tab_montecarlo.js, tab_validacion.js
+     ===================================================================== -->
+<header>
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <div><h1>Urgencias hospitalarias</h1><small>Simulación de eventos discretos y Monte Carlo, Universidad Nacional de Loja</small></div>
+  </div>
+  <nav aria-label="Secciones">
+    <button class="tab active" data-tab="sim">Simulación</button>
+    <button class="tab" data-tab="esc">Escenarios</button>
+    <button class="tab" data-tab="mc">Monte Carlo</button>
+    <button class="tab" data-tab="val">Validación LCG</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ======================= SIMULACIÓN 3D ======================= -->
+  <section id="sim" class="panel-tab">
+    <div class="intro">
+      <div>
+        <h2>Flujo de pacientes</h2>
+        <p>Sigue a cada paciente desde la entrada hasta el alta y mira cómo el pasillo atiende primero a los más graves.</p>
+      </div>
+      <span id="status" class="tag" role="status">Listo</span>
+    </div>
+
+    <div class="layout">
+      <aside class="card settings">
+        <h3>Configuración</h3>
+        <form id="params">
+          <label>Demanda
+            <select id="escenario">
+              <option value="base" selected>Base (λ media 5,825 pac/h)</option>
+              <option value="medio">Casi lleno</option>
+              <option value="vacio">Vacío</option>
+              <option value="lleno">Lleno, fin de semana</option>
+            </select>
+          </label>
+          <div class="pair">
+            <label>Camillas<input name="camillas" type="number" min="1" max="40" value="16" required></label>
+            <label>Puestos de triaje<input name="enfermeras_triaje" type="number" min="1" max="6" value="2" required></label>
+          </div>
+          <div class="pair">
+            <label>Días de corrida<input name="dias" type="number" min="1" max="7" value="1" required></label>
+            <label>Warm-up (h)<input name="calentamiento_h" type="number" min="0" max="23" value="4" required></label>
+          </div>
+          <label>Cola de pasillo
+            <select name="prioridad_por_gravedad">
+              <option value="true">Prioridad por gravedad</option>
+              <option value="false">FIFO (orden de llegada)</option>
+            </select>
+          </label>
+          <label>Semilla LCG<input name="semilla" type="number" min="0" max="4294967295" value="12345" required></label>
+          <details>
+            <summary>Parámetros del modelo</summary>
+            <label>Triaje
+              <select name="triaje_modelo" id="triaje-modelo">
+                <option value="triangular">Triangular(a, m, b)</option>
+                <option value="exponencial">Exponencial(μ)</option>
+              </select>
+            </label>
+            <div class="trio" id="triaje-tri">
+              <label>a (min)<input name="triaje_a_min" type="number" min="0" max="600" step="0.5" value="3" required></label>
+              <label>m (min)<input name="triaje_m_min" type="number" min="0" max="600" step="0.5" value="7" required></label>
+              <label>b (min)<input name="triaje_b_min" type="number" min="0" max="600" step="0.5" value="15" required></label>
+            </div>
+            <label id="triaje-exp" hidden>Triaje μ (pacientes/h)<input name="triaje_mu" type="number" min="0.1" max="100" step="0.1" value="7.2" required></label>
+            <div class="pair">
+              <label>Fases k<input name="erlang_k" type="number" min="1" max="20" value="3" required></label>
+              <label>μ por fase (1/h)<input name="erlang_mu" type="number" min="0.01" max="100" step="0.01" value="1.5" required></label>
+            </div>
+          </details>
+          <button class="primary" id="run" type="submit">Simular</button>
+        </form>
+        <div class="note">En el pasillo cada carril es un nivel de gravedad: al liberarse una camilla entra el primero del carril más grave.</div>
+        <h3>Gravedad (ESI)</h3>
+        <ul class="legend">
+          <li style="--c:var(--esi0)">Sin clasificar</li><li style="--c:var(--esi1)">1 Crítico</li>
+          <li style="--c:var(--esi2)">2 Emergencia</li><li style="--c:var(--esi3)">3 Urgencia</li>
+          <li style="--c:var(--esi4)">4 Menor</li><li style="--c:var(--esi5)">5 No urgente</li>
+        </ul>
+      </aside>
+
+      <div class="stage">
+        <div class="tablero" id="live" aria-live="off">
+          <div><small id="day">Día 1</small><strong id="clock">00:00</strong><span id="warm">Sin corrida</span></div>
+          <div id="beds-cell"><small>Camillas ocupadas</small><strong id="beds">0 / 12</strong>
+            <span id="risk">—</span><div class="ocupacion"><div id="beds-bar"></div></div></div>
+          <div id="hall-cell"><small>En el pasillo</small><strong id="hall">0</strong><div class="chips" id="hall-esi"></div></div>
+          <div><small>Altas</small><strong id="discharge">0</strong><span id="arrivals">de 0 llegadas</span></div>
+        </div>
+
+        <div class="card scene">
+          <div class="scene-head"><b>Sala de urgencias</b><span>Arrastra para girar, usa la rueda para acercar</span></div>
+          <canvas id="canvas" width="1200" height="650" aria-label="Vista 3D del flujo de pacientes"></canvas>
+          <div class="event"><span id="event">Elige la demanda y pulsa Simular para ver llegar a los pacientes.</span><span id="frame"></span></div>
+          <div class="play">
+            <button id="play">Reproducir</button><button id="step">Siguiente evento</button>
+            <button id="reset">Volver al inicio</button><button id="camera">Centrar vista</button>
+            <label>Velocidad
+              <select id="speed"><option value="1">1×</option><option value="2" selected>2×</option>
+                <option value="5">5×</option><option value="10">10×</option><option value="25">25×</option></select>
+            </label>
+          </div>
+          <input id="timeline" type="range" min="0" max="0" value="0" aria-label="Línea de tiempo de eventos">
+        </div>
+
+        <div class="card summary">
+          <h3>Resultado de esta corrida</h3>
+          <div id="result" class="results"><p class="muted">Los indicadores aparecen al simular.</p></div>
+          <p class="muted" id="pending"></p>
+        </div>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>Camillas ocupadas y pasillo en el tiempo</h3>
+            <canvas class="grafico" id="g-monitor"></canvas>
+          </div>
+          <div class="card">
+            <h3>Espera media en el pasillo según gravedad</h3>
+            <canvas class="grafico" id="g-gravedad"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= ESCENARIOS ======================= -->
+  <section id="esc" class="panel-tab" hidden>
+    <div class="intro"><div>
+      <h2>Tres niveles de demanda</h2>
+      <p>El mismo hospital, con las camillas y parámetros de la pestaña de simulación, frente a una sala vacía, casi llena y llena.</p>
+    </div></div>
+    <div class="card">
+      <form id="escform" class="mcform">
+        <label>Réplicas<input name="replicas" type="number" min="2" max="500" value="100" required></label>
+        <label>Días por réplica<input name="dias" type="number" min="1" max="365" value="1" required></label>
+        <button class="primary" id="escRun">Comparar escenarios</button>
+      </form>
+      <p class="muted" id="escStatus" role="status">Cada escenario corre las réplicas indicadas con las mismas semillas.</p>
+      <progress id="escProgress" max="1" value="0" hidden></progress>
+    </div>
+    <div class="esc-cards" id="escCards"></div>
+    <div id="escResults" hidden>
+      <div class="grid2">
+        <div class="card"><h3>Ocupación y saturación (%)</h3><canvas class="grafico" id="g-esc-porc"></canvas></div>
+        <div class="card"><h3>Espera media en el pasillo con IC 95% (min)</h3><canvas class="grafico" id="g-esc-wq"></canvas></div>
+      </div>
+      <div class="card"><h3>Espera por gravedad en cada escenario (min)</h3><canvas class="grafico" id="g-esc-grav"></canvas></div>
+      <div class="card tablewrap"><h3>Comparación de los escenarios de demanda</h3>
+        <table><thead id="escHead"></thead><tbody id="escRows"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= MONTE CARLO ======================= -->
+  <section id="mc" class="panel-tab" hidden>
+    <div class="intro"><div>
+      <h2>¿Cuántas camillas conviene tener?</h2>
+      <p>Prueba cada capacidad con varias réplicas y elige la menor que cumple las metas de saturación, espera y pacientes en el pasillo.</p>
+    </div></div>
+    <div class="card">
+      <form id="mcform" class="mcform">
+        <label>Camillas mín.<input name="c_min" type="number" min="1" max="40" value="14" required></label>
+        <label>Camillas máx.<input name="c_max" type="number" min="1" max="40" value="24" required></label>
+        <label>Paso<input name="paso" type="number" min="1" max="20" value="1" required></label>
+        <label>Réplicas<input name="replicas" type="number" min="2" max="500" value="100" required></label>
+        <label>Días por réplica<input name="dias" type="number" min="1" max="365" value="1" required></label>
+        <label>Saturación máx. (%)<input name="psat_max_pct" type="number" min="0.1" max="100" step="any" value="10" required></label>
+        <label>Espera máx. (min)<input name="wq_max_min" type="number" min="0.01" step="any" value="5" required></label>
+        <label>Pacientes en pasillo máx.<input name="lq_max" type="number" min="0.01" step="any" value="0.5" required></label>
+        <button class="primary" id="mcRun">Probar capacidades</button>
+      </form>
+      <p class="muted" id="mcStatus" role="status">La capacidad recomendada es la menor que cumple las tres metas en promedio de las réplicas.</p>
+      <progress id="progress" max="1" value="0" hidden></progress>
+    </div>
+    <div id="mcResults" hidden>
+      <div class="card destacado"><h3 id="optimal"></h3><p id="recommendation"></p></div>
+      <div class="grid2">
+        <div class="card"><h3>Espera en el pasillo W<sub>q</sub>(C) con IC 95% (min)</h3><canvas class="grafico" id="g-wq"></canvas></div>
+        <div class="card"><h3>Pacientes en el pasillo L<sub>q</sub>(C) con IC 95%</h3><canvas class="grafico" id="g-lq"></canvas></div>
+        <div class="card"><h3>Tiempo saturado P<sub>sat</sub>(C) con IC 95% (%)</h3><canvas class="grafico" id="g-psat"></canvas></div>
+        <div class="card"><h3>Variación de W<sub>q</sub> entre réplicas (min)</h3><canvas class="grafico" id="g-cajas"></canvas></div>
+      </div>
+      <div class="card tablewrap"><h3>Resultados e intervalos de confianza (95%)</h3>
+        <table><thead><tr><th>Camillas</th><th>Saturación (%) e IC 95%</th><th>Wq (min) e IC 95%</th><th>Lq (pac.) e IC 95%</th><th>LOS (h)</th><th>Ocupación (%)</th><th>Cumple metas</th></tr></thead><tbody id="mcRows"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= VALIDACIÓN ======================= -->
+  <section id="val" class="panel-tab" hidden>
+    <div class="intro"><div>
+      <h2>Validación de números aleatorios</h2>
+      <p>Prueba χ² de uniformidad del generador y cada distribución del modelo frente a su curva teórica.</p>
+    </div></div>
+    <div class="card">
+      <form id="valform" class="mcform">
+        <label>Muestras<input name="n_lcg" type="number" min="100" max="200000" value="10000" required></label>
+        <label>Intervalos<input name="k_chi" type="number" min="2" max="100" value="10" required></label>
+        <button class="primary" id="valRun">Validar</button>
+      </form>
+      <p id="valStatus" role="status" class="muted"></p>
+    </div>
+    <div id="valResults" hidden>
+      <div class="card"><h3 id="chiText"></h3><p id="chiDetail"></p><canvas class="grafico" id="g-chi"></canvas></div>
+      <div class="grid2" id="distCharts"></div>
+      <div class="card tablewrap"><h3>Momentos de las distribuciones del modelo</h3>
+        <table><thead><tr><th>Variable</th><th>Media empírica</th><th>Media teórica</th><th>Varianza empírica</th><th>Varianza teórica</th></tr></thead><tbody id="distRows"></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <footer>Modelo académico con datos sintéticos. No representa un protocolo clínico ni una recomendación para un hospital real.</footer>
+</main>
+
+<script src="/static/js/graficos.js"></script>
+<script src="/static/js/escena_3d.js"></script>
+<script src="/static/js/app.js"></script>
+<script src="/static/js/reproductor.js"></script>
+<script src="/static/js/tab_escenarios.js"></script>
+<script src="/static/js/tab_montecarlo.js"></script>
+<script src="/static/js/tab_validacion.js"></script>
+</body>
+</html>
